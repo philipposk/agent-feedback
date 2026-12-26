@@ -139,9 +139,16 @@ export async function sendTicket(feedbackEndpoint: string, ticket: Ticket): Prom
 /** Client helper: discover an app's feedback endpoint from its well-known doc. */
 export async function discoverFeedback(baseUrl: string): Promise<string | null> {
   try {
-    const res = await fetch(`${baseUrl.replace(/\/$/, "")}/.well-known/agent-feedback.json`);
+    const discoveryUrl = new URL("/.well-known/agent-feedback.json", baseUrl);
+    const res = await fetch(discoveryUrl.href);
     if (!res.ok) return null;
-    return (await res.json()).feedbackEndpoint ?? null;
+    const endpoint = (await res.json())?.feedbackEndpoint;
+    if (typeof endpoint !== "string" || !endpoint.trim()) return null;
+    // Root-relative receivers belong to the app, not to the visiting agent's site.
+    const normalized = endpoint.startsWith("/") && !endpoint.startsWith("//")
+      ? new URL(endpoint, discoveryUrl)
+      : new URL(endpoint);
+    return ["http:", "https:"].includes(normalized.protocol) ? normalized.href : null;
   } catch {
     return null;
   }
