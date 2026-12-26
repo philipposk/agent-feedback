@@ -37,11 +37,13 @@
 
     <h2>Discover + send (a visiting agent)</h2>
     <pre>const endpoint = await discoverFeedback("https://someapp.com");
-await sendTicket(endpoint, {
-  app: "someapp", source: "my-agent",
-  kind: "missing_capability",
-  summary: "no way to export results"
-});</pre>
+if (endpoint) {
+  await sendTicket(endpoint, {
+    app: "someapp", source: "my-agent",
+    kind: "missing_capability",
+    summary: "no way to export results"
+  });
+}</pre>
 
     <h2>Receive (your app)</h2>
     <pre>// GET /.well-known/agent-feedback.json

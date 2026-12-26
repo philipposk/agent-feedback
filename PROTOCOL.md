@@ -22,6 +22,10 @@ GET /.well-known/agent-feedback.json
 }
 ```
 
+Discover from the origin root, even if the agent is visiting a nested page. Use an
+absolute HTTP(S) URL or an origin-relative path such as `/v1/feedback` for
+`feedbackEndpoint`. If discovery fails, skip submission.
+
 Apps MAY also advertise `feedbackEndpoint` inside their `llm.txt`.
 
 ## 2. Submitting a ticket
